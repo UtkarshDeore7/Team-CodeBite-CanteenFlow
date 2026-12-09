@@ -85,6 +85,6 @@ Team-CodeBite-CanteenFlow/
 ├── config.py                    # Application & MySQL Configurations
 ├── domain.py                    # Business Logic Helpers
 ├── schema.sql                   # Relational Database Schema & Sample Data
-├── .env                         # Environment Secrets & Credentials
+├── .env.example                 # Environment Variables Template
 ├── .gitignore                   # Git Exclusion Standard
 └── README.md                    # Project Documentation
