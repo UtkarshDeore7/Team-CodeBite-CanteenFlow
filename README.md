@@ -1,90 +1,119 @@
-# ⚡ CanteenFlow — Smart Pre-Order & Queue Management System
+# CanteenFlow — Smart Campus Pre-Order & Live Queue Analytics Platform
 
-> **Eliminating college canteen congestion with real-time pre-ordering, digital token tracking, and automated live counter voice announcements.**
+<p align="left">
+  <img src="https://img.shields.io/badge/Python-0F172A?style=flat-square&logo=python&logoColor=3B82F6" alt="Python" />
+  <img src="https://img.shields.io/badge/Flask_Blueprints-0F172A?style=flat-square&logo=flask&logoColor=E2E8F0" alt="Flask Blueprints" />
+  <img src="https://img.shields.io/badge/MySQL-0F172A?style=flat-square&logo=mysql&logoColor=3B82F6" alt="MySQL" />
+  <img src="https://img.shields.io/badge/ES6_AJAX-0F172A?style=flat-square&logo=javascript&logoColor=38BDF8" alt="ES6 AJAX" />
+  <img src="https://img.shields.io/badge/Web_Speech_API-0F172A?style=flat-square&color=8B5CF6" alt="Web Speech API" />
+  <img src="https://img.shields.io/badge/License-MIT-0F172A?style=flat-square&color=8B5CF6" alt="MIT License" />
+</p>
 
----
-
-## 📌 Overview
-
-**CanteenFlow** is a modern full-stack web application designed for campus canteens to solve peak-hour recess overcrowding, reduce order wait times, and eliminate physical queuing at food counters. Built tailored for **100% Pure Veg college dining**, CanteenFlow offers students a seamless web ordering platform and provides kitchen staff with a real-time order fulfillment dashboard paired with a public TV counter display.
-
----
-
-## ✨ Key Features
-
-### 🍱 Student Ordering Portal
-* **100% Pure Veg Menu Catalog:** Categorized dish selection (Snacks, Main Course, Beverages, Desserts) with instant search filtering.
-* **Interactive Cart & Quantity Counter:** Real-time AJAX item counters (`- 1 +`), floating cart summary, and instant toast feedback without full page reloads.
-* **Dish Lightbox Preview:** Full-screen high-definition dish photos with prep times, star ratings, and direct add-to-cart controls.
-* **🎰 Food Roulette Decision Maker:** Integrated spin-wheel modal to help indecisive students pick what to eat.
-* **🟢 Rush-O-Meter:** Dynamic wait time calculation based on active kitchen order volume.
-* **🛡️ Anti-Spam Order Limit:** Smart cap preventing users from placing more than 2 concurrent active orders until previous meals are collected.
-
-### 🍳 Kitchen & Staff Operations (`/staff/dashboard`)
-* **Live Order Fulfillment Dashboard:** Real-time status update pipeline (`PLACED` ➔ `ACCEPTED` ➔ `PREPARING` ➔ `READY FOR PICKUP` ➔ `COLLECTED`).
-* **Menu Stock Controls:** Instant toggle for item availability when kitchen stock runs out.
-* **Sales Analytics & CSV Export:** Daily revenue tracking, top-selling dish breakdown, and downloadable CSV financial reports.
-
-### 📺 Public TV Counter Display & Voice Announcer (`/queue`)
-* **Real-Time Token Board:** Split-screen TV display for kitchen preparation vs. ready-for-pickup tokens.
-* **🔊 Automated Text-to-Speech (TTS):** Instant audio chime and spoken voice announcement whenever an order status turns `READY`.
-* **Zero-Lag State Sync:** Optimized MySQL autocommit and cache-busting JSON polling for instant state reflection across devices.
+A full-stack campus pre-ordering, live kitchen queue analytics, and financial reconciliation platform built to eliminate peak-hour canteen congestion, regulate kitchen throughput, and automate counter pickup announcements.
 
 ---
 
-## 🎨 CanteenFlow Standard Design System
+## System Architecture & Order Lifecycle
 
-CanteenFlow follows an executive dark-first visual identity built for high readability and food platform aesthetics:
+    [ Student Portal ]         [ Kitchen Staff Ops (/staff/dashboard) ]       [ Public TV Display (/queue) ]
+    • Pure Veg Menu & Cart     • Live Fulfillment Pipeline                    • Split-Screen Token Board
+    • Rush-O-Meter & Roulette  • Stock Availability Toggles                   • Web Speech API TTS Chime
+    • 2-Order Concurrency Cap  • Sales Analytics & CSV Reconciliation         • Cache-Busting JSON Polling
+             │                                    │                                        │
+             └─────────────────────────► [ Flask Application (app.py) ] ◄──────────────────┘
+                                                      │
+                            ┌─────────────────────────┼─────────────────────────┐
+                            ▼                         ▼                         ▼
+                   [ auth.py Blueprint ]    [ orders.py Blueprint ]    [ staff.py Blueprint ]
+                   • Werkzeug Hashing       • AJAX Cart & Checkout     • Status Transitions
+                   • Session Auth           • Concurrency Guard        • Revenue CSV Exports
+                            └─────────────────────────┼─────────────────────────┘
+                                                      ▼
+                                        [ db.py + domain.py + MySQL ]
+                                        (Autocommit Sync · schema.sql)
 
-| Token Name | Color / Value | Usage |
-| :--- | :--- | :--- |
-| **Canteen Orange** | `#FF8A00` | Primary brand accent, CTAs, prices, and active states |
-| **Midnight Charcoal** | `#0B0D10` | Main application background |
-| **Graphite Surface** | `#191C21` | Cards, modals, panels, and header navigation |
-| **Warm White** | `#F7F7F5` | Primary headings and prominent text |
-| **Fresh Green** | `#25B879` | Success banners, ready status, and veg indicators |
-| **Alert Red** | `#E65353` | Errors, cancellations, and logout controls |
-| **Typography** | `Poppins` (Google Fonts) | Standard geometric brand typeface |
-
----
-
-## 🛠️ Tech Stack
-
-* **Backend:** Python 3.10+, Flask
-* **Database:** MySQL Server, PyMySQL
-* **Frontend:** HTML5, CSS3 (Custom Design System & Glassmorphic UI), JavaScript (ES6 AJAX, Web Speech API)
-* **Authentication:** Werkzeug Password Hashing, Flask Session Management
+    Order State Pipeline:  PLACED ──► ACCEPTED ──► PREPARING ──► READY FOR PICKUP ──► COLLECTED
 
 ---
 
-## 📁 Repository Directory Structure
+## Key Engineering Highlights
 
-```text
-Team-CodeBite-CanteenFlow/
-├── static/
-│   ├── css/
-│   │   └── style.css            # Unified CanteenFlow Brand CSS
-│   └── js/
-│       └── app.js               # AJAX Cart, Toasts, Particles & Lightbox
-├── templates/
-│   ├── login.html               # Authentication Login View
-│   ├── registeration.html       # Student Registration View
-│   ├── menu.html                # Main Pure Veg Menu & Ordering
-│   ├── cart.html                # Cart Review, Promo Code & Token Schedule
-│   ├── my_orders.html           # Active & Past Order History
-│   ├── order.html               # Live Ticket Status & Receipt
-│   ├── queue.html               # Public TV Display & Voice Announcer
-│   ├── staff_dashboard.html     # Kitchen Order Management
-│   ├── staff_menu.html          # Menu Stock Controls
-│   └── staff_analytics.html     # Revenue Summaries
-├── app.py                       # Main Flask Application Entry Point
-├── auth.py                      # Login, Registration & Session Blueprint
-├── orders.py                    # Student Ordering & AJAX Blueprint
-├── staff.py                     # Staff Operations & TV Queue Blueprint
-├── db.py                        # Database Connection & Autocommit Handlers
-├── config.py                    # Application & MySQL Configurations
-├── domain.py                    # Business Logic Helpers
-├── schema.sql                   # Relational Database Schema & Sample Data
-├── .env.example                 # Environment Variables Template
-├── .gitignore                   # Git Exclusion Standard
-└── README.md                    # Project Documentation
+### Student Ordering Portal
+- **Categorized Pure Veg Menu & Instant Search:** Fast filtering across Snacks, Main Course, Beverages, and Desserts with high-definition dish lightbox previews, prep times, and ratings.
+- **Zero-Reload AJAX Cart:** Asynchronous item quantity controls (`+` / `-`), floating cart summary, promo code handling, and instant toast notifications without full page reloads.
+- **Kitchen Throughput Protection:** Enforces a **2-order concurrency cap** per student to prevent spam orders during peak recess hours, paired with a dynamic **Rush-O-Meter** wait-time estimator and **Food Roulette** picker.
+
+### Kitchen & Staff Operations (`/staff/dashboard`)
+- **Stateful Fulfillment Pipeline:** Real-time transitions across `PLACED`, `ACCEPTED`, `PREPARING`, `READY FOR PICKUP`, and `COLLECTED`.
+- **Live Inventory Toggles:** One-click stock availability controls to immediately hide sold-out dishes from the student menu.
+- **Financial Reconciliation & Analytics:** Daily revenue tracking, top-selling dish breakdowns, and automated **CSV financial report exports** for end-of-day accounting.
+
+### Public TV Counter Display & Voice Announcer (`/queue`)
+- **Split-Screen Token Board:** Separates in-preparation orders from ready-for-pickup tokens for high-visibility counter displays.
+- **Automated Voice Announcements:** Browser-native **Web Speech API (TTS)** triggers an audio chime and spoken token announcement the moment an order enters `READY`.
+- **Low-Lag State Sync:** Backed by MySQL autocommit handling (`db.py`) and cache-busting JSON polling for consistent state across student, staff, and TV screens.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend** | Python 3.10+, Flask (Modular Blueprints), Werkzeug Password Hashing |
+| **Database** | MySQL Server, PyMySQL, Relational Schema (`schema.sql`) |
+| **Frontend** | HTML5, Custom Dark-First CSS3 Design System, ES6 JavaScript (AJAX), Web Speech API |
+| **Testing & Config** | `tests/` Test Suite, Environment-Based Configuration (`.env.example`) |
+
+---
+
+## Repository Structure
+
+    Team-CodeBite-CanteenFlow/
+    ├── static/
+    │   ├── css/style.css        # Unified dark-first CanteenFlow brand CSS
+    │   └── js/app.js            # AJAX cart, toasts, lightbox & queue polling
+    ├── templates/
+    │   ├── login.html           # Authentication login view
+    │   ├── registeration.html   # Student registration view
+    │   ├── menu.html            # Pure Veg menu & ordering portal
+    │   ├── cart.html            # Cart review, promo code & token schedule
+    │   ├── my_orders.html       # Active & past order history
+    │   ├── order.html           # Live ticket status & receipt
+    │   ├── queue.html           # Public TV display & TTS voice announcer
+    │   ├── staff_dashboard.html # Kitchen order fulfillment pipeline
+    │   ├── staff_menu.html      # Live menu stock controls
+    │   └── staff_analytics.html # Revenue summaries & CSV exports
+    ├── tests/                   # Automated verification tests
+    ├── app.py                   # Flask application entry point
+    ├── auth.py                  # Authentication & session Blueprint
+    ├── orders.py                # Student ordering & AJAX Blueprint
+    ├── staff.py                 # Staff operations & TV queue Blueprint
+    ├── db.py                    # MySQL connection & autocommit handlers
+    ├── domain.py                # Core business logic & concurrency rules
+    ├── config.py                # Environment & database configuration
+    ├── init_db.py               # Database initialization script
+    ├── schema.sql               # Relational schema & sample seed data
+    ├── requirements.txt         # Python dependencies
+    ├── .env.example             # Environment variable template
+    └── LICENSE                  # MIT License
+
+---
+
+## Quick Start (Local Setup)
+
+1. **Clone the repository:**
+   `git clone https://github.com/UtkarshDeore7/Team-CodeBite-CanteenFlow.git && cd Team-CodeBite-CanteenFlow`
+2. **Create a virtual environment and install dependencies:**
+   `python -m venv venv && pip install -r requirements.txt`
+3. **Configure environment variables:**
+   Copy `.env.example` to `.env` and fill in your local MySQL credentials and Flask secret key.
+4. **Initialize the MySQL database:**
+   Import `schema.sql` into MySQL (or run `python init_db.py`).
+5. **Run the application:**
+   `python app.py`
+
+---
+
+## License
+
+Released under the [MIT License](./LICENSE).
