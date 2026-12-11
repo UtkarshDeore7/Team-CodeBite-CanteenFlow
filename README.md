@@ -30,7 +30,7 @@ A full-stack campus pre-ordering, live kitchen queue analytics, and financial re
                             └─────────────────────────┼─────────────────────────┘
                                                       ▼
                                         [ db.py + domain.py + MySQL ]
-                                        (Autocommit Sync · schema.sql)
+                                        (Parameterized SQL · schema.sql)
 
     Order State Pipeline:  PLACED ──► ACCEPTED ──► PREPARING ──► READY FOR PICKUP ──► COLLECTED
 
@@ -52,6 +52,11 @@ A full-stack campus pre-ordering, live kitchen queue analytics, and financial re
 - **Split-Screen Token Board:** Separates in-preparation orders from ready-for-pickup tokens for high-visibility counter displays.
 - **Automated Voice Announcements:** Browser-native **Web Speech API (TTS)** triggers an audio chime and spoken token announcement the moment an order enters `READY`.
 - **Low-Lag State Sync:** Backed by MySQL autocommit handling (`db.py`) and cache-busting JSON polling for consistent state across student, staff, and TV screens.
+
+### Backend & Data Integrity Decisions
+- **SQL Injection Prevention:** Enforces parameterized SQL queries across `db.py` and all Flask Blueprints.
+- **Atomic Daily Order Tokens:** Resets pickup token sequences at `1` each day using a composite unique constraint on `(order_date, token_number)` to prevent duplicate token collisions under concurrent checkouts.
+- **Historical Price Integrity:** Snapshots `unit_price` inside `order_items` at checkout so future menu price edits never corrupt past receipts or CSV revenue reconciliation reports.
 
 ---
 
