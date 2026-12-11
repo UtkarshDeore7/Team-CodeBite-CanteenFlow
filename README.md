@@ -13,6 +13,18 @@ A full-stack campus pre-ordering, live kitchen queue analytics, and financial re
 
 ---
 
+## Platform Preview
+
+| Student Menu Portal (Dark Mode) | Student Menu Portal (Light Mode) |
+| :---: | :---: |
+| ![Student Menu Dark Mode](./docs/canteenflow_menu_dark.png) | ![Student Menu Light Mode](./docs/canteenflow_menu_light.png) |
+
+| Campus Pre-Order Login | Student Account Registration |
+| :---: | :---: |
+| ![Login Portal](./docs/canteenflow_login.png) | ![Registration Portal](./docs/canteenflow_register.png) |
+
+---
+
 ## System Architecture & Order Lifecycle
 
     [ Student Portal ]         [ Kitchen Staff Ops (/staff/dashboard) ]       [ Public TV Display (/queue) ]
@@ -40,7 +52,7 @@ A full-stack campus pre-ordering, live kitchen queue analytics, and financial re
 
 ### Student Ordering Portal
 - **Categorized Pure Veg Menu & Instant Search:** Fast filtering across Snacks, Main Course, Beverages, and Desserts with high-definition dish lightbox previews, prep times, and ratings.
-- **Zero-Reload AJAX Cart:** Asynchronous item quantity controls (`+` / `-`), floating cart summary, promo code handling, and instant toast notifications without full page reloads.
+- **Zero-Reload AJAX Cart & Dual-Theme UI:** Asynchronous item quantity controls (`+` / `-`), floating cart summary, promo code handling, Dark/Light theme switching, and instant toast notifications without full page reloads.
 - **Kitchen Throughput Protection:** Enforces a **2-order concurrency cap** per student to prevent spam orders during peak recess hours, paired with a dynamic **Rush-O-Meter** wait-time estimator and **Food Roulette** picker.
 
 ### Kitchen & Staff Operations (`/staff/dashboard`)
@@ -66,7 +78,7 @@ A full-stack campus pre-ordering, live kitchen queue analytics, and financial re
 | :--- | :--- |
 | **Backend** | Python 3.10+, Flask (Modular Blueprints), Werkzeug Password Hashing |
 | **Database** | MySQL Server, PyMySQL, Relational Schema (`schema.sql`) |
-| **Frontend** | HTML5, Custom Dark-First CSS3 Design System, ES6 JavaScript (AJAX), Web Speech API |
+| **Frontend** | HTML5, Custom Dual-Theme CSS3 Design System, ES6 JavaScript (AJAX), Web Speech API |
 | **Testing & Config** | `tests/` Test Suite, Environment-Based Configuration (`.env.example`) |
 
 ---
@@ -74,8 +86,9 @@ A full-stack campus pre-ordering, live kitchen queue analytics, and financial re
 ## Repository Structure
 
     Team-CodeBite-CanteenFlow/
+    ├── docs/                    # Platform UI screenshots (Dark/Light menu & auth views)
     ├── static/
-    │   ├── css/style.css        # Unified dark-first CanteenFlow brand CSS
+    │   ├── css/style.css        # Unified dual-theme CanteenFlow brand CSS
     │   └── js/app.js            # AJAX cart, toasts, lightbox & queue polling
     ├── templates/
     │   ├── login.html           # Authentication login view
